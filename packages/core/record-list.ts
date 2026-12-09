@@ -29,6 +29,7 @@ import {
   relationshipFactSql,
   type SqlRecordFacts,
 } from "./record-filters";
+import type { RelationshipField } from "./relationship-context";
 
 const recordListObject = scopeSchema.extend({
   entity: z.enum([
@@ -147,8 +148,66 @@ export const nextActionsSchema = recordListObject
       input.minimum <= input.maximum,
   );
 
+export const recordSearchSchema = scopeSchema.extend({
+  query: z.string().trim().min(1).max(200),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+
 export class RecordListService {
   constructor(private db: Database) {}
+
+  async search(
+    principal: Principal,
+    input: z.infer<typeof recordSearchSchema>,
+  ) {
+    const page = (entity: "people" | "companies") =>
+      this.page(
+        principal,
+        recordListSchema.parse({ ...input, entity, sort: "name" }),
+      );
+    const [permission, people, companies] = await Promise.all([
+      authorize(this.db, principal, input.organizationId, input.productId),
+      page("people"),
+      page("companies"),
+    ]);
+    const ids = permission.products
+      .filter((product) => !input.productId || product.id === input.productId)
+      .map((product) => product.id);
+    const {
+      contextDetails: _contextDetails,
+      contextSource: _contextSource,
+      mergeHistory: _mergeHistory,
+      ...relationshipColumns
+    } = getTableColumns(s.relationships);
+    const relationships = people.items.length
+      ? await this.db
+          .select({
+            ...relationshipColumns,
+            contextFields: sql<
+              RelationshipField[]
+            >`coalesce(${s.relationships.contextDetails}->'fields', '[]'::jsonb)`,
+          })
+          .from(s.relationships)
+          .where(
+            and(
+              eq(s.relationships.organizationId, input.organizationId),
+              inArray(s.relationships.productId, ids),
+              inArray(
+                s.relationships.personId,
+                people.items.map((person) => person.id),
+              ),
+            ),
+          )
+          .orderBy(asc(s.relationships.id))
+      : [];
+    return {
+      people: people.items,
+      companies: companies.items,
+      relationships,
+      total: { people: people.total, companies: companies.total },
+      asOf: new Date().toISOString(),
+    };
+  }
 
   async page(
     principal: Principal,

@@ -220,3 +220,65 @@ export function overview(
     reportedSent,
   };
 }
+
+type Overview = ReturnType<typeof overview>;
+type Row = Record<string, unknown>;
+
+const overviewLists = {
+  deals: ["expectedCloseDate", "asc"],
+  open: ["expectedCloseDate", "asc"],
+  closed: ["closedAt", "desc"],
+  won: ["closedAt", "desc"],
+  lost: ["closedAt", "desc"],
+  pending: ["dueAt", "asc"],
+  overdue: ["dueAt", "asc"],
+  dueToday: ["dueAt", "asc"],
+  meetings: ["startsAt", "desc"],
+  stats: ["day", "desc"],
+  missingAmount: ["expectedCloseDate", "asc"],
+  missingProbability: ["expectedCloseDate", "asc"],
+  missingCloseDate: ["expectedCloseDate", "asc"],
+  pastCloseDate: ["expectedCloseDate", "asc"],
+  noNextAction: ["expectedCloseDate", "asc"],
+  waiting: ["dueAt", "asc"],
+  blocked: ["dueAt", "asc"],
+  completed: ["dueAt", "desc"],
+  outreachPending: ["dueAt", "asc"],
+  outreachDue: ["dueAt", "asc"],
+  outreachOverdue: ["dueAt", "asc"],
+  outreachFollowups: ["dueAt", "asc"],
+  reportedSent: ["sentAt", "desc"],
+} as const satisfies Partial<
+  Record<keyof Overview, readonly [string, "asc" | "desc"]>
+>;
+
+type OverviewList = keyof typeof overviewLists;
+
+function ordered(rows: Row[], field: string, direction: "asc" | "desc") {
+  const key = (row: Row) => {
+    const value = row[field];
+    return typeof value === "string" ? value : null;
+  };
+  return [...rows].sort((a, b) => {
+    const x = key(a);
+    const y = key(b);
+    if (x === y) return 0;
+    if (x === null) return 1;
+    if (y === null) return -1;
+    return (x < y ? -1 : 1) * (direction === "asc" ? 1 : -1);
+  });
+}
+
+export function boundOverview(report: Overview, limit: number) {
+  const bounded: Row = { ...report };
+  const counts = {} as Record<OverviewList, number>;
+  for (const [name, [field, direction]] of Object.entries(overviewLists) as [
+    OverviewList,
+    readonly [string, "asc" | "desc"],
+  ][]) {
+    const rows = report[name] as unknown as Row[];
+    counts[name] = rows.length;
+    bounded[name] = ordered(rows, field, direction).slice(0, limit);
+  }
+  return { ...(bounded as Overview), counts, limit };
+}

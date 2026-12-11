@@ -555,3 +555,29 @@ test("archived identities cannot be written through the richer deal editor or co
     true,
   );
 });
+
+test("overview caps every list for API callers and keeps the full counts", async () => {
+  const full = await service.overview(admin, {
+    organizationId: org,
+    days: 90,
+    limit: 100,
+  });
+  const small = await service.overview(admin, {
+    organizationId: org,
+    days: 90,
+    limit: 1,
+  });
+  expect(small.limit).toBe(1);
+  expect(small.counts).toEqual(full.counts);
+  expect(Object.values(full.counts).some((count) => count > 1)).toBe(true);
+  for (const [name, count] of Object.entries(small.counts)) {
+    const rows = small[name as keyof typeof small.counts];
+    expect(rows).toHaveLength(Math.min(1, count));
+    expect(rows[0]).toEqual(
+      full[name as keyof typeof full.counts][0] ?? undefined,
+    );
+  }
+  expect(small.sent).toBe(full.sent);
+  expect(small.weightedValue).toEqual(full.weightedValue);
+  expect(small.days).toEqual(full.days);
+});

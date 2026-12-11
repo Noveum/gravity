@@ -19,7 +19,7 @@ import { z } from "zod";
 import type { Database } from "../database/client";
 import * as s from "../database/schema";
 import t from "../i18n/translations/en.json";
-import { overview as calculateOverview } from "./analytics";
+import { boundOverview, overview as calculateOverview } from "./analytics";
 import {
   attributionHash,
   ContactAttributionService,
@@ -1905,6 +1905,7 @@ export class CrmService {
       days: number;
       ownerId?: string;
       channel?: string;
+      limit?: number;
     },
   ) {
     const snapshot = await this.snapshot(principal, input);
@@ -1912,13 +1913,14 @@ export class CrmService {
       .select()
       .from(s.organizations)
       .where(eq(s.organizations.id, input.organizationId));
+    const report = calculateOverview(serialize(snapshot), {
+      days: input.days,
+      ownerId: input.ownerId,
+      channel: input.channel,
+      timeZone: organization.timezone,
+    });
     return {
-      ...calculateOverview(serialize(snapshot), {
-        days: input.days,
-        ownerId: input.ownerId,
-        channel: input.channel,
-        timeZone: organization.timezone,
-      }),
+      ...boundOverview(report, input.limit ?? 25),
       asOf: snapshot.asOf,
       timeZone: organization.timezone,
     };

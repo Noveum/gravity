@@ -264,6 +264,7 @@ const overviewSchema = scopeSchema.extend({
     .default(30),
   ownerId: z.string().optional(),
   channel: z.enum(["gmail", "linkedin"]).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
 });
 export const materialReserveSchema = scopeSchema.extend({
   productId: z.uuid(),
@@ -1064,7 +1065,7 @@ export const operations: Operation[] = [
     operation: "overview",
     name: "get_overview",
     description:
-      "Read sales/outreach analytics. Currencies stay separate; drafts are not sent messages.",
+      "Read sales/outreach analytics. Totals, money and daily counts cover everything; each list (deals, overdue, pending and the rest) holds at most `limit` rows (default 25, max 100), most urgent first, and `counts` gives every list's full size. Currencies stay separate; drafts are not sent messages.",
     schema: overviewSchema,
     run: (c, input) => crm(c).overview(c.principal, input),
   }),

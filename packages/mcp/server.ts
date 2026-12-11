@@ -10,6 +10,7 @@ import {
   grantedProductIds,
   type Principal,
 } from "../core/policy";
+import { RecordListService, recordSearchSchema } from "../core/record-list";
 import { fieldKinds } from "../core/relationship-context";
 import type { Database } from "../database/client";
 import { mcpGrants, oauthClient, session } from "../database/schema";
@@ -473,33 +474,19 @@ export function mcpHandler(
         "search_records",
         {
           description:
-            "Search permitted people and companies across the selected products.",
-          inputSchema: z.object({
-            query: z.string().min(1).max(200),
-            productId: z.uuid().optional(),
-          }),
+            "Search permitted people (name, title, email or company name) and companies (name or domain) across the selected products. Returns up to limit of each, sorted by name, with the relationships of the returned people and the total number of matches; page further with list_records.",
+          inputSchema: recordSearchSchema.omit({ organizationId: true }),
           annotations: { readOnlyHint: true },
         },
-        async ({ query, productId }) =>
-          toolResult(async () => {
-            const snapshot = await service.snapshot(principal, {
-              organizationId,
-              productId,
-            });
-            const term = query.toLowerCase();
-            return result({
-              people: snapshot.people.filter((p) =>
-                `${p.name} ${p.title} ${p.email ?? ""}`
-                  .toLowerCase()
-                  .includes(term),
-              ),
-              companies: snapshot.companies.filter((c) =>
-                `${c.name} ${c.domain ?? ""}`.toLowerCase().includes(term),
-              ),
-              relationships: snapshot.relationships,
-              asOf: snapshot.asOf,
-            });
-          }),
+        async (input) =>
+          toolResult(async () =>
+            result(
+              await new RecordListService(db).search(principal, {
+                ...input,
+                organizationId,
+              }),
+            ),
+          ),
       );
       server.registerTool(
         "list_materials",

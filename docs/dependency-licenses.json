@@ -12,7 +12,10 @@
     "@cloudflare/workerd-linux-64@1.20261117.1",
     "@cloudflare/workerd-linux-arm64@1.20261117.1",
     "@cloudflare/workerd-windows-64@1.20261117.1",
+    "@emnapi/core@2.0.0-beta.2",
     "@emnapi/runtime@1.11.3",
+    "@emnapi/runtime@2.0.0-beta.2",
+    "@emnapi/wasi-threads@2.2.0",
     "@esbuild/aix-ppc64@0.28.1",
     "@esbuild/android-arm64@0.28.1",
     "@esbuild/android-arm@0.28.1",
@@ -62,16 +65,17 @@
     "@img/sharp-win32-arm64@0.35.5",
     "@img/sharp-win32-ia32@0.35.5",
     "@img/sharp-win32-x64@0.35.5",
-    "@napi-rs/canvas-android-arm64@1.0.10",
-    "@napi-rs/canvas-darwin-x64@1.0.10",
-    "@napi-rs/canvas-linux-arm-gnueabihf@1.0.10",
-    "@napi-rs/canvas-linux-arm64-gnu@1.0.10",
-    "@napi-rs/canvas-linux-arm64-musl@1.0.10",
-    "@napi-rs/canvas-linux-riscv64-gnu@1.0.10",
-    "@napi-rs/canvas-linux-x64-gnu@1.0.10",
-    "@napi-rs/canvas-linux-x64-musl@1.0.10",
-    "@napi-rs/canvas-win32-arm64-msvc@1.0.10",
-    "@napi-rs/canvas-win32-x64-msvc@1.0.10",
+    "@napi-rs/canvas-android-arm64@1.2.0",
+    "@napi-rs/canvas-darwin-x64@1.2.0",
+    "@napi-rs/canvas-linux-arm-gnueabihf@1.2.0",
+    "@napi-rs/canvas-linux-arm64-gnu@1.2.0",
+    "@napi-rs/canvas-linux-arm64-musl@1.2.0",
+    "@napi-rs/canvas-linux-riscv64-gnu@1.2.0",
+    "@napi-rs/canvas-linux-x64-gnu@1.2.0",
+    "@napi-rs/canvas-linux-x64-musl@1.2.0",
+    "@napi-rs/canvas-win32-arm64-msvc@1.2.0",
+    "@napi-rs/canvas-win32-x64-msvc@1.2.0",
+    "@napi-rs/wasm-runtime@1.2.6",
     "@next/swc-darwin-x64@16.4.6",
     "@next/swc-linux-arm64-gnu@16.4.6",
     "@next/swc-linux-arm64-musl@16.4.6",
@@ -79,20 +83,22 @@
     "@next/swc-linux-x64-musl@16.4.6",
     "@next/swc-win32-arm64-msvc@16.4.6",
     "@next/swc-win32-x64-msvc@16.4.6",
-    "@rolldown/binding-android-arm-eabi@1.2.15",
-    "@rolldown/binding-android-arm64@1.2.15",
-    "@rolldown/binding-darwin-x64@1.2.15",
-    "@rolldown/binding-freebsd-x64@1.2.15",
-    "@rolldown/binding-linux-arm-gnueabihf@1.2.15",
-    "@rolldown/binding-linux-arm64-gnu@1.2.15",
-    "@rolldown/binding-linux-arm64-musl@1.2.15",
-    "@rolldown/binding-linux-ppc64-gnu@1.2.15",
-    "@rolldown/binding-linux-s390x-gnu@1.2.15",
-    "@rolldown/binding-linux-x64-gnu@1.2.15",
-    "@rolldown/binding-linux-x64-musl@1.2.15",
-    "@rolldown/binding-openharmony-arm64@1.2.15",
-    "@rolldown/binding-win32-arm64-msvc@1.2.15",
-    "@rolldown/binding-win32-x64-msvc@1.2.15",
+    "@rolldown/binding-android-arm-eabi@1.2.19",
+    "@rolldown/binding-android-arm64@1.2.19",
+    "@rolldown/binding-darwin-x64@1.2.19",
+    "@rolldown/binding-freebsd-x64@1.2.19",
+    "@rolldown/binding-linux-arm-gnueabihf@1.2.19",
+    "@rolldown/binding-linux-arm64-gnu@1.2.19",
+    "@rolldown/binding-linux-arm64-musl@1.2.19",
+    "@rolldown/binding-linux-ppc64-gnu@1.2.19",
+    "@rolldown/binding-linux-s390x-gnu@1.2.19",
+    "@rolldown/binding-linux-x64-gnu@1.2.19",
+    "@rolldown/binding-linux-x64-musl@1.2.19",
+    "@rolldown/binding-openharmony-arm64@1.2.19",
+    "@rolldown/binding-wasm32-wasi@1.2.19",
+    "@rolldown/binding-win32-arm64-msvc@1.2.19",
+    "@rolldown/binding-win32-x64-msvc@1.2.19",
+    "@tybys/wasm-util@0.10.5",
     "@typescript/typescript-aix-ppc64@7.0.2",
     "@typescript/typescript-darwin-x64@7.0.2",
     "@typescript/typescript-freebsd-arm64@7.0.2",
@@ -609,7 +615,7 @@
     },
     {
       "name": "@isaacs/nonrecursive-glob-match",
-      "version": "1.0.3",
+      "version": "1.1.0",
       "license": "BlueOak-1.0.0",
       "direct": false,
       "repository": null
@@ -686,14 +692,14 @@
     },
     {
       "name": "@napi-rs/canvas",
-      "version": "1.0.10",
+      "version": "1.2.0",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/Brooooooklyn/canvas.git"
     },
     {
       "name": "@napi-rs/canvas-darwin-arm64",
-      "version": "1.0.10",
+      "version": "1.2.0",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/Brooooooklyn/canvas.git"
@@ -749,7 +755,7 @@
     },
     {
       "name": "@oxc-project/types",
-      "version": "0.155.0",
+      "version": "0.156.0",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/oxc-project/oxc.git"
@@ -797,6 +803,13 @@
       "repository": "git+https://github.com/radix-ui/primitives.git"
     },
     {
+      "name": "@radix-ui/primitive",
+      "version": "1.2.0",
+      "license": "MIT",
+      "direct": false,
+      "repository": "git+https://github.com/radix-ui/primitives.git"
+    },
+    {
       "name": "@radix-ui/react-arrow",
       "version": "1.1.16",
       "license": "MIT",
@@ -806,6 +819,13 @@
     {
       "name": "@radix-ui/react-collection",
       "version": "1.1.16",
+      "license": "MIT",
+      "direct": false,
+      "repository": "git+https://github.com/radix-ui/primitives.git"
+    },
+    {
+      "name": "@radix-ui/react-collection",
+      "version": "1.2.0",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/radix-ui/primitives.git"
@@ -825,8 +845,22 @@
       "repository": "git+https://github.com/radix-ui/primitives.git"
     },
     {
+      "name": "@radix-ui/react-context",
+      "version": "1.3.0",
+      "license": "MIT",
+      "direct": false,
+      "repository": "git+https://github.com/radix-ui/primitives.git"
+    },
+    {
       "name": "@radix-ui/react-direction",
       "version": "1.1.5",
+      "license": "MIT",
+      "direct": false,
+      "repository": "git+https://github.com/radix-ui/primitives.git"
+    },
+    {
+      "name": "@radix-ui/react-direction",
+      "version": "1.2.0",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/radix-ui/primitives.git"
@@ -909,6 +943,13 @@
       "repository": "git+https://github.com/radix-ui/primitives.git"
     },
     {
+      "name": "@radix-ui/react-primitive",
+      "version": "2.2.0",
+      "license": "MIT",
+      "direct": false,
+      "repository": "git+https://github.com/radix-ui/primitives.git"
+    },
+    {
       "name": "@radix-ui/react-roving-focus",
       "version": "1.1.20",
       "license": "MIT",
@@ -924,7 +965,7 @@
     },
     {
       "name": "@radix-ui/react-slider",
-      "version": "1.5.0",
+      "version": "1.6.1",
       "license": "MIT",
       "direct": true,
       "repository": "git+https://github.com/radix-ui/primitives.git"
@@ -932,6 +973,13 @@
     {
       "name": "@radix-ui/react-slot",
       "version": "1.4.0",
+      "license": "MIT",
+      "direct": false,
+      "repository": "git+https://github.com/radix-ui/primitives.git"
+    },
+    {
+      "name": "@radix-ui/react-slot",
+      "version": "1.5.0",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/radix-ui/primitives.git"
@@ -946,6 +994,13 @@
     {
       "name": "@radix-ui/react-use-controllable-state",
       "version": "1.2.6",
+      "license": "MIT",
+      "direct": false,
+      "repository": "git+https://github.com/radix-ui/primitives.git"
+    },
+    {
+      "name": "@radix-ui/react-use-controllable-state",
+      "version": "1.3.0",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/radix-ui/primitives.git"
@@ -1015,7 +1070,7 @@
     },
     {
       "name": "@rolldown/binding-darwin-arm64",
-      "version": "1.2.15",
+      "version": "1.2.19",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/rolldown/rolldown.git"
@@ -1246,7 +1301,7 @@
     },
     {
       "name": "@types/node",
-      "version": "26.6.4",
+      "version": "26.6.6",
       "license": "MIT",
       "direct": true,
       "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git"
@@ -1617,7 +1672,14 @@
     },
     {
       "name": "baseline-browser-mapping",
-      "version": "2.11.38",
+      "version": "2.11.27",
+      "license": "Apache-2.0",
+      "direct": false,
+      "repository": "git+https://github.com/web-platform-dx/baseline-browser-mapping.git"
+    },
+    {
+      "name": "baseline-browser-mapping",
+      "version": "2.11.39",
       "license": "Apache-2.0",
       "direct": false,
       "repository": "git+https://github.com/web-platform-dx/baseline-browser-mapping.git"
@@ -1722,7 +1784,14 @@
     },
     {
       "name": "caniuse-lite",
-      "version": "1.0.30001826",
+      "version": "1.0.30001814",
+      "license": "CC-BY-4.0",
+      "direct": false,
+      "repository": "browserslist/caniuse-lite"
+    },
+    {
+      "name": "caniuse-lite",
+      "version": "1.0.30001827",
       "license": "CC-BY-4.0",
       "direct": false,
       "repository": "browserslist/caniuse-lite"
@@ -1848,7 +1917,7 @@
     },
     {
       "name": "cross-spawn",
-      "version": "7.0.6",
+      "version": "7.1.2",
       "license": "MIT",
       "direct": false,
       "repository": "git@github.com:moxystudio/node-cross-spawn.git"
@@ -1988,7 +2057,7 @@
     },
     {
       "name": "dompurify",
-      "version": "3.4.17",
+      "version": "3.5.1",
       "license": "(MPL-2.0 OR Apache-2.0)",
       "direct": true,
       "repository": "git://github.com/cure53/DOMPurify.git"
@@ -2023,7 +2092,7 @@
     },
     {
       "name": "electron-to-chromium",
-      "version": "1.5.487",
+      "version": "1.5.492",
       "license": "ISC",
       "direct": false,
       "repository": "git+https://github.com/Kilian/electron-to-chromium.git"
@@ -2051,7 +2120,7 @@
     },
     {
       "name": "entities",
-      "version": "8.1.0",
+      "version": "9.0.0",
       "license": "BSD-2-Clause",
       "direct": false,
       "repository": "https://github.com/fb55/entities.git"
@@ -2261,7 +2330,7 @@
     },
     {
       "name": "glob",
-      "version": "14.0.3",
+      "version": "14.0.9",
       "license": "BlueOak-1.0.0",
       "direct": false,
       "repository": "git@github.com:isaacs/node-glob.git"
@@ -2457,7 +2526,7 @@
     },
     {
       "name": "js-tokens",
-      "version": "10.0.0",
+      "version": "10.0.1",
       "license": "MIT",
       "direct": false,
       "repository": "lydell/js-tokens"
@@ -3045,14 +3114,14 @@
     },
     {
       "name": "minimatch",
-      "version": "11.0.2",
+      "version": "11.0.12",
       "license": "BlueOak-1.0.0",
       "direct": false,
-      "repository": "git@github.com:isaacs/minimatch"
+      "repository": "git+ssh://git@github.com/isaacs/minimatch.git"
     },
     {
       "name": "minimizer-webpack-plugin",
-      "version": "5.14.0",
+      "version": "5.14.1",
       "license": "MIT",
       "direct": false,
       "repository": "webpack/minimizer-webpack-plugin"
@@ -3185,7 +3254,7 @@
     },
     {
       "name": "parse5",
-      "version": "8.0.1",
+      "version": "8.1.1",
       "license": "MIT",
       "direct": false,
       "repository": "git://github.com/inikulin/parse5.git"
@@ -3213,7 +3282,7 @@
     },
     {
       "name": "pdfjs-dist",
-      "version": "6.4.299",
+      "version": "6.5.438",
       "license": "Apache-2.0",
       "direct": true,
       "repository": "git+https://github.com/mozilla/pdf.js.git"
@@ -3451,7 +3520,7 @@
     },
     {
       "name": "rolldown",
-      "version": "1.2.15",
+      "version": "1.2.19",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/rolldown/rolldown.git"
@@ -3514,14 +3583,14 @@
     },
     {
       "name": "schema-utils",
-      "version": "4.8.3",
+      "version": "4.8.5",
       "license": "MIT",
       "direct": false,
       "repository": "webpack/schema-utils"
     },
     {
       "name": "semver",
-      "version": "7.8.5",
+      "version": "7.8.6",
       "license": "ISC",
       "direct": false,
       "repository": "git+https://github.com/npm/node-semver.git"
@@ -3689,7 +3758,7 @@
     },
     {
       "name": "terser",
-      "version": "5.51.2",
+      "version": "5.51.4",
       "license": "BSD-2-Clause",
       "direct": false,
       "repository": "https://github.com/terser/terser"
@@ -3962,7 +4031,7 @@
     },
     {
       "name": "vite",
-      "version": "8.3.5",
+      "version": "8.3.7",
       "license": "MIT",
       "direct": true,
       "repository": "git+https://github.com/vitejs/vite.git"
@@ -4025,14 +4094,14 @@
     },
     {
       "name": "webpack",
-      "version": "5.112.2",
+      "version": "5.113.0",
       "license": "MIT",
       "direct": false,
       "repository": "https://github.com/webpack/webpack.git"
     },
     {
       "name": "webpack-sources",
-      "version": "3.7.0",
+      "version": "3.7.1",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/webpack/webpack-sources.git"
@@ -4088,7 +4157,7 @@
     },
     {
       "name": "ws",
-      "version": "8.21.0",
+      "version": "8.23.2",
       "license": "MIT",
       "direct": false,
       "repository": "git+https://github.com/websockets/ws.git"

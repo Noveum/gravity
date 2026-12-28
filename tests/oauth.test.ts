@@ -60,7 +60,7 @@ const claimsSchema = z.object({
   sub: z.string(),
   crm_grant_id: z.uuid(),
   client_id: z.string(),
-  sid: z.string(),
+  sid: z.string().nullish(),
   scope: z.string(),
   aud: z.union([z.string(), z.array(z.string())]),
 });
@@ -381,10 +381,14 @@ test("OAuth PKCE binds each simultaneous flow to its own organization and produc
     .update(schema.session)
     .set({ expiresAt: new Date(0) })
     .where(eq(schema.session.id, sessionId));
+  // A grant without offline_access ends with the login that approved it.
+  await expect(
+    principalForVerifiedToken(local.db, tokenClaims(readToken.access_token)),
+  ).rejects.toMatchObject({ status: 401 });
+  await expectAuthenticationRecovery(readToken.access_token);
   await expect(
     principalForVerifiedToken(local.db, claims),
-  ).rejects.toMatchObject({ status: 401 });
-  await expectAuthenticationRecovery(token.access_token);
+  ).resolves.toMatchObject({ grantId: grantA.id });
   await local.db
     .update(schema.session)
     .set({ expiresAt: new Date(Date.now() + 86400000) })
@@ -432,6 +436,169 @@ async function expectAuthenticationRecovery(accessToken: string) {
   expect(metadata.status).toBe(200);
   expect(await metadata.json()).toMatchObject({ resource: `${origin}/mcp` });
 }
+async function refresh(clientId: string, refreshToken: string) {
+  return fetch(`${origin}/api/auth/oauth2/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "refresh_token",
+      client_id: clientId,
+      refresh_token: refreshToken,
+      resource: `${origin}/mcp`,
+    }),
+  });
+}
+
+function listTools(accessToken: string) {
+  return fetch(`${origin}/mcp`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+  });
+}
+
+async function connectOffline(name: string) {
+  const organization = await new CrmService(local.db).createOrganization(
+    { userId, source: "session" },
+    name,
+  );
+  const scope = "openid offline_access crm:read";
+  const registration = await call(
+    "/oauth2/register",
+    {
+      application_type: "native",
+      client_name: name,
+      redirect_uris: [`${origin}/callback`],
+      token_endpoint_auth_method: "none",
+      grant_types: ["authorization_code", "refresh_token"],
+      response_types: ["code"],
+      scope,
+    },
+    false,
+  );
+  expect(registration.response.status).toBe(201);
+  const clientId = String(registration.payload.client_id);
+  const verifier = randomBytes(32).toString("base64url");
+  const start = await call(
+    `/oauth2/authorize?${new URLSearchParams({
+      client_id: clientId,
+      response_type: "code",
+      redirect_uri: `${origin}/callback`,
+      scope,
+      resource: `${origin}/mcp`,
+      state: name,
+      code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+      code_challenge_method: "S256",
+    })}`,
+  );
+  const signed = new URL(start.url, origin).search.slice(1);
+  const [grant] = await local.db
+    .insert(schema.mcpGrants)
+    .values({ organizationId: organization.id, userId, productIds: ["*"] })
+    .returning();
+  await local.db
+    .insert(schema.oauthSelections)
+    .values({ sessionId, flowKey: flowKey(signed), grantId: grant.id });
+  const proceed = await call("/oauth2/continue", {
+    postLogin: true,
+    oauth_query: signed,
+  });
+  const consent = await call("/oauth2/consent", {
+    accept: true,
+    oauth_query: new URL(proceed.url, origin).search.slice(1),
+  });
+  const response = await fetch(`${origin}/api/auth/oauth2/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      client_id: clientId,
+      code: new URL(consent.url).searchParams.get("code") ?? "",
+      redirect_uri: `${origin}/callback`,
+      code_verifier: verifier,
+      resource: `${origin}/mcp`,
+    }),
+  });
+  expect(response.status).toBe(200);
+  return {
+    clientId,
+    grantId: grant.id,
+    token: refreshableTokenSchema.parse(await response.json()),
+  };
+}
+
+test("an offline assistant keeps renewing after its browser login expires and is deleted, until its grant is revoked", async () => {
+  const [login] = await local.db
+    .select()
+    .from(schema.session)
+    .where(eq(schema.session.id, sessionId));
+  const { clientId, grantId, token } = await connectOffline("Offline renewal");
+  try {
+    await local.db
+      .update(schema.session)
+      .set({ expiresAt: new Date(0) })
+      .where(eq(schema.session.id, sessionId));
+    const afterExpiry = await refresh(clientId, token.refresh_token);
+    expect(afterExpiry.status).toBe(200);
+    const second = refreshableTokenSchema.parse(await afterExpiry.json());
+    expect(second.refresh_token).not.toBe(token.refresh_token);
+    expect((await listTools(second.access_token)).status).toBe(200);
+
+    await local.db
+      .delete(schema.session)
+      .where(eq(schema.session.id, sessionId));
+    const afterDeletion = await refresh(clientId, second.refresh_token);
+    expect(afterDeletion.status).toBe(200);
+    const third = refreshableTokenSchema.parse(await afterDeletion.json());
+    expect(tokenClaims(third.access_token).sid).toBeNull();
+    expect((await listTools(third.access_token)).status).toBe(200);
+
+    await local.db
+      .update(schema.mcpGrants)
+      .set({ active: false })
+      .where(eq(schema.mcpGrants.id, grantId));
+    expect((await listTools(third.access_token)).status).toBe(403);
+    expect((await refresh(clientId, third.refresh_token)).ok).toBe(false);
+  } finally {
+    await local.db
+      .insert(schema.session)
+      .values(login)
+      .onConflictDoUpdate({
+        target: schema.session.id,
+        set: { expiresAt: login.expiresAt },
+      });
+  }
+});
+
+test("each renewal restarts a 90-day window and an unused assistant expires after it", async () => {
+  const { clientId, token } = await connectOffline("Offline window");
+  const latest = async () => {
+    const rows = await local.db
+      .select()
+      .from(schema.oauthRefreshToken)
+      .where(eq(schema.oauthRefreshToken.clientId, clientId));
+    const current = rows.find((row) => !row.revoked);
+    if (!current) throw new Error("TEST_REFRESH_TOKEN_MISSING");
+    return current;
+  };
+  const renewed = refreshableTokenSchema.parse(
+    await (await refresh(clientId, token.refresh_token)).json(),
+  );
+  const current = await latest();
+  const days = (current.expiresAt.getTime() - Date.now()) / 86400000;
+  expect(days).toBeGreaterThan(89.9);
+  expect(days).toBeLessThanOrEqual(90);
+  await local.db
+    .update(schema.oauthRefreshToken)
+    .set({ expiresAt: new Date(0) })
+    .where(eq(schema.oauthRefreshToken.id, current.id));
+  expect((await refresh(clientId, renewed.refresh_token)).status).toBe(400);
+});
+
 test("an MCP token without crm:read is refused with insufficient_scope", async () => {
   const service = new CrmService(local.db);
   const organization = await service.createOrganization(

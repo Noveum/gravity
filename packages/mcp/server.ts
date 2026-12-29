@@ -39,7 +39,7 @@ export async function principalForVerifiedToken(db: Database, claims: unknown) {
       sub: z.string(),
       crm_grant_id: z.uuid(),
       client_id: z.string(),
-      sid: z.string(),
+      sid: z.string().nullish(),
       scope: z.string().default(""),
     })
     .safeParse(claims);
@@ -48,18 +48,12 @@ export async function principalForVerifiedToken(db: Database, claims: unknown) {
     .select()
     .from(oauthClient)
     .where(eq(oauthClient.clientId, identity.data.client_id));
-  const [activeSession] = await db
-    .select({ id: session.id })
-    .from(session)
-    .where(
-      and(
-        eq(session.id, identity.data.sid),
-        eq(session.userId, identity.data.sub),
-        gt(session.expiresAt, new Date()),
-      ),
-    );
-  if (!client || client.disabled || !activeSession)
-    throw new DomainError("UNAUTHORIZED", 401);
+  if (!client || client.disabled) throw new DomainError("UNAUTHORIZED", 401);
+  const scopes = identity.data.scope.split(" ");
+  // offline_access outlives the browser login. The grant, checked below on
+  // every request, is what revokes it.
+  if (!scopes.includes("offline_access"))
+    await requireActiveSession(db, identity.data.sub, identity.data.sid);
   const principal = await principalForGrant(
     db,
     identity.data.sub,
@@ -70,11 +64,29 @@ export async function principalForVerifiedToken(db: Database, claims: unknown) {
     ...principal,
     clientId: identity.data.client_id,
     grantId: identity.data.crm_grant_id,
-    readOnly: !identity.data.scope.split(" ").includes("crm:write"),
-    canSend:
-      identity.data.scope.split(" ").includes("crm:send") &&
-      identity.data.scope.split(" ").includes("crm:write"),
+    readOnly: !scopes.includes("crm:write"),
+    canSend: scopes.includes("crm:send") && scopes.includes("crm:write"),
   };
+}
+
+async function requireActiveSession(
+  db: Database,
+  userId: string,
+  sessionId: string | null | undefined,
+) {
+  const [active] = sessionId
+    ? await db
+        .select({ id: session.id })
+        .from(session)
+        .where(
+          and(
+            eq(session.id, sessionId),
+            eq(session.userId, userId),
+            gt(session.expiresAt, new Date()),
+          ),
+        )
+    : [];
+  if (!active) throw new DomainError("UNAUTHORIZED", 401);
 }
 
 export async function principalForGrant(

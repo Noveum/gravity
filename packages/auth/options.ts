@@ -45,6 +45,8 @@ export function authPlugins(db?: Database) {
       allowDynamicClientRegistration: true,
       allowUnauthenticatedClientRegistration: true,
       accessTokenExpiresIn: 300,
+      // Restarts at every refresh, so this only ends unused connections.
+      refreshTokenExpiresIn: 90 * 24 * 60 * 60,
       ...(db
         ? {
             postLogin: {
